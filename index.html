@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A股工具与产业链动画</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+      background: #eef3f7;
+      color: #17212b;
+    }
+    main {
+      width: min(860px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+    }
+    h1 {
+      margin: 10px 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+    .sub {
+      margin: 0 0 18px;
+      color: #607080;
+      line-height: 1.55;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    a.card {
+      display: block;
+      min-height: 150px;
+      padding: 18px;
+      border: 1px solid #d5e0e8;
+      border-radius: 8px;
+      background: #fff;
+      color: inherit;
+      text-decoration: none;
+      box-shadow: 0 10px 28px rgba(22, 35, 48, .08);
+    }
+    .card b {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 20px;
+    }
+    .card span {
+      display: block;
+      color: #5c6d7a;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #ff7a3c;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .note {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #fff7e8;
+      color: #6a4a15;
+      border: 1px solid #f1d8a9;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>A股工具与产业链动画</h1>
+    <p class="sub">手机端可直接打开。只做学习、看盘辅助和风险提示，不自动交易。</p>
+    <section class="grid">
+      <a class="card" href="./supply-chain-3d-animation.html">
+        <b>AI硬件产业链 3D 动画</b>
+        <span>用可拖动的 3D 模型讲解电子布、树脂、铜箔、覆铜板、PCB、MLCC、算力芯片、存储芯片、CPO 和数据中心之间的关系。</span>
+        <span class="badge">进入动画</span>
+      </a>
+      <a class="card" href="./four-dimensional.html">
+        <b>四维共振指标</b>
+        <span>查看趋势、量能、中期、短期四维信号，并辅助判断买点、卖点、风险变化。</span>
+        <span class="badge">进入指标</span>
+      </a>
+    </section>
+    <div class="note">代表企业只用于理解产业位置，不等于买点。真正操作仍要结合公告、订单、估值、K线、量能和仓位。</div>
+  </main>
+</body>
+</html>

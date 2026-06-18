@@ -1,0 +1,1485 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI硬件产业链三维动画</title>
+  <style>
+    :root {
+      --bg: #071018;
+      --panel: rgba(9, 18, 27, .72);
+      --panel-strong: rgba(12, 24, 36, .88);
+      --line: rgba(150, 177, 198, .28);
+      --text: #f4f8fb;
+      --muted: #a9bac6;
+      --orange: #ff8a3d;
+      --blue: #4d9bff;
+      --cyan: #28d9e6;
+      --green: #32d17d;
+      --gold: #ffd36a;
+      --danger: #ff6464;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      background: radial-gradient(circle at 50% 42%, #112b3d 0%, #071018 58%, #03070c 100%);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    body.is-orbiting #scene {
+      cursor: grabbing;
+    }
+
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 18px;
+      gap: 14px;
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .title {
+      width: min(560px, 46vw);
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(12, 24, 36, .86), rgba(12, 24, 36, .56));
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 54px rgba(0, 0, 0, .32);
+    }
+
+    .kicker {
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(23px, 2.6vw, 34px);
+      line-height: 1.08;
+      font-weight: 900;
+    }
+
+    .tagline {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.48;
+      max-width: 520px;
+    }
+
+    .controls {
+      pointer-events: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: rgba(12, 24, 36, .78);
+      color: var(--text);
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 14px;
+      backdrop-filter: blur(12px);
+    }
+
+    button:hover {
+      border-color: rgba(255, 255, 255, .45);
+      background: rgba(27, 46, 63, .86);
+    }
+
+    .middle {
+      align-self: end;
+      display: grid;
+      grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+      gap: 14px;
+      align-items: end;
+      min-height: 0;
+    }
+
+    .chapters {
+      pointer-events: auto;
+      display: grid;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      max-height: min(50vh, 380px);
+      overflow: auto;
+    }
+
+    .chapter {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 8px;
+      align-items: center;
+      text-align: left;
+      min-height: 44px;
+      width: 100%;
+      padding: 8px;
+      background: rgba(255, 255, 255, .04);
+    }
+
+    .chapter[aria-current="true"] {
+      border-color: rgba(255, 138, 61, .9);
+      background: rgba(255, 138, 61, .14);
+    }
+
+    .chapter-index {
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #081018;
+      background: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chapter[aria-current="true"] .chapter-index {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    .chapter-name {
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .chapter-desc {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+      font-weight: 500;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .explain {
+      width: min(760px, 46vw);
+      justify-self: end;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-strong);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 54px rgba(0, 0, 0, .34);
+      padding: 15px 16px;
+    }
+
+    .explain h2 {
+      margin: 0 0 7px;
+      font-size: 20px;
+      line-height: 1.24;
+    }
+
+    .explain p {
+      margin: 0;
+      color: #d5e1e8;
+      font-size: 15px;
+      line-height: 1.58;
+    }
+
+    .signals {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .signal {
+      min-height: 58px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .055);
+      padding: 8px;
+    }
+
+    .signal b {
+      display: block;
+      font-size: 13px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .signal span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .bottom {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(12, 24, 36, .70);
+      backdrop-filter: blur(12px);
+      pointer-events: auto;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--orange);
+    }
+
+    .progress {
+      min-width: 58px;
+      color: var(--muted);
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .notice {
+      position: fixed;
+      left: 50%;
+      top: 232px;
+      width: min(620px, calc(100vw - 36px));
+      transform: translateX(-50%);
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 211, 106, .45);
+      border-radius: 8px;
+      background: rgba(45, 30, 11, .70);
+      color: #ffe7b2;
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: center;
+      pointer-events: none;
+      backdrop-filter: blur(12px);
+    }
+
+    .node-detail {
+      position: fixed;
+      right: 18px;
+      top: 86px;
+      z-index: 12;
+      width: min(390px, calc(100vw - 36px));
+      max-height: calc(100vh - 168px);
+      overflow: auto;
+      padding: 16px;
+      border: 1px solid rgba(150, 177, 198, .34);
+      border-radius: 8px;
+      background: rgba(9, 18, 27, .92);
+      color: var(--text);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .44);
+      backdrop-filter: blur(14px);
+      pointer-events: auto;
+    }
+
+    .node-detail[hidden] {
+      display: none;
+    }
+
+    .detail-close {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      min-height: 30px;
+      width: 32px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 18px;
+    }
+
+    .detail-kicker {
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 850;
+      margin-bottom: 6px;
+      padding-right: 42px;
+    }
+
+    .node-detail h2 {
+      margin: 0 36px 8px 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .node-detail p {
+      margin: 0;
+      color: #d8e4eb;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .detail-item {
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .055);
+      padding: 9px 10px;
+    }
+
+    .detail-item b {
+      display: block;
+      margin-bottom: 5px;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .detail-item span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .webgl-fallback {
+      display: none;
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 20;
+      width: min(460px, calc(100vw - 32px));
+      transform: translate(-50%, -50%);
+      padding: 18px;
+      border: 1px solid rgba(255, 138, 61, .62);
+      border-radius: 8px;
+      background: rgba(12, 24, 36, .94);
+      box-shadow: 0 18px 54px rgba(0, 0, 0, .42);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .webgl-fallback strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .webgl-fallback p {
+      margin: 0 0 10px;
+      color: #d5e1e8;
+      font-size: 14px;
+    }
+
+    .webgl-fallback a {
+      color: #ffd36a;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    @media (max-width: 880px) {
+      html,
+      body {
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .hud {
+        position: relative;
+        min-height: 100vh;
+        width: 100%;
+        padding: 14px 12px;
+        overflow-x: hidden;
+      }
+
+      .top,
+      .middle {
+        grid-template-columns: 1fr;
+        min-width: 0;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+
+      .title,
+      .explain,
+      .bottom {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      h1 {
+        font-size: clamp(25px, 7vw, 34px);
+      }
+
+      .tagline,
+      .explain p,
+      .signal span {
+        overflow-wrap: anywhere;
+      }
+
+      .chapters {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        max-height: none;
+      }
+
+      .chapter {
+        min-width: min(210px, 68vw);
+      }
+
+      .explain {
+        justify-self: stretch;
+      }
+
+      .signals {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .notice {
+        position: relative;
+        left: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+      }
+
+      .node-detail {
+        left: 12px;
+        right: 12px;
+        top: auto;
+        bottom: 76px;
+        width: auto;
+        max-height: min(46vh, 390px);
+      }
+
+      .bottom {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .progress {
+        min-width: 0;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="hud">
+    <header class="top">
+      <section class="title">
+        <div class="kicker" id="kicker">三维产业链动画</div>
+        <h1 id="sceneTitle">AI硬件不是一堆概念，是一条供应链</h1>
+        <div class="tagline" id="tagline">镜头会沿着材料、板级承载、芯片、光互联、数据中心逐层推进。</div>
+      </section>
+      <nav class="controls">
+        <button id="prevBtn" type="button">上一段</button>
+        <button id="playBtn" type="button">暂停</button>
+        <button id="nextBtn" type="button">下一段</button>
+        <button id="restartBtn" type="button">重播</button>
+      </nav>
+    </header>
+
+    <section class="middle">
+      <aside class="chapters" id="chapters"></aside>
+      <article class="explain">
+        <h2 id="explainTitle">从材料到算力集群</h2>
+        <p id="explainText">电子布、树脂、铜箔共同变成覆铜板；覆铜板做成PCB；PCB承载MLCC、算力芯片、存储芯片；CPO与光模块把算力节点连接成数据中心。</p>
+        <div class="signals" id="signals"></div>
+      </article>
+    </section>
+
+    <section class="bottom">
+      <input id="timeline" type="range" min="0" max="100" value="0" aria-label="动画进度">
+      <div class="progress" id="progressLabel">0%</div>
+    </section>
+  </div>
+
+  <div class="webgl-fallback" id="webglFallback" role="alert">
+    <strong>3D 场景没有成功渲染</strong>
+    <p id="webglFallbackText">正在检查 Three.js / WebGL 初始化状态。如果一直停在这里，请用本地服务地址打开，而不是直接用 file:// 打开。</p>
+    <p><a href="./supply-chain-concepts-animation.html">先打开 2D 讲解版</a></p>
+  </div>
+
+  <aside class="node-detail" id="nodeDetail" hidden>
+    <button class="detail-close" id="detailClose" type="button" aria-label="关闭">×</button>
+    <div class="detail-kicker" id="detailKicker">点击模型查看板块</div>
+    <h2 id="detailTitle">板块名称</h2>
+    <p id="detailIntro"></p>
+    <div class="detail-grid" id="detailGrid"></div>
+  </aside>
+
+  <script>
+    window.__show3dError = function(message) {
+      var box = document.getElementById("webglFallback");
+      var text = document.getElementById("webglFallbackText");
+      if (!box || !text) return;
+      text.textContent = message || "3D 初始化失败。建议通过本地 http://127.0.0.1 地址打开，或确认浏览器启用了硬件加速/WebGL。";
+      box.style.display = "block";
+    };
+    window.addEventListener("error", function(event) {
+      if (!document.body.dataset.threeReady) {
+        window.__show3dError("3D 脚本报错：" + (event.message || "未知错误") + "。建议通过本地 http://127.0.0.1 地址打开。");
+      }
+    });
+    window.addEventListener("unhandledrejection", function(event) {
+      if (!document.body.dataset.threeReady) {
+        var reason = event.reason && (event.reason.message || String(event.reason));
+        window.__show3dError("3D 加载失败：" + (reason || "未知错误") + "。建议通过本地 http://127.0.0.1 地址打开。");
+      }
+    });
+    window.setTimeout(function() {
+      if (!document.body.dataset.threeReady) {
+        window.__show3dError("3D 场景还没有初始化。多数情况是 file:// 模块加载或 WebGL 被浏览器拦截，建议使用我打开的本地服务链接。");
+      }
+    }, 2500);
+  </script>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.min.js";
+
+    const scenes = [
+      {
+        title: "AI硬件不是一堆概念，是一条供应链",
+        tag: "总图：先看产业位置",
+        explainTitle: "从材料到算力集群",
+        explain: "电子布、树脂、铜箔共同变成覆铜板；覆铜板做成PCB；PCB承载MLCC、算力芯片、存储芯片；CPO与光模块把算力节点连接成数据中心。",
+        focus: ["fabric", "resin", "copper", "ccl", "pcb", "mlcc", "compute", "memory", "cpo", "dc"],
+        paths: ["fabric-ccl", "resin-ccl", "copper-ccl", "ccl-pcb", "pcb-mlcc", "pcb-compute", "pcb-memory", "compute-cpo", "cpo-dc"],
+        camera: { pos: [1.0, 8.0, 18.0], look: [0.5, 0.0, 0.0] },
+        signals: [
+          ["先分层", "材料、板、芯片、光互联不是同一层"],
+          ["看瓶颈", "断供会拖慢系统的环节更有价值"],
+          ["看兑现", "订单、客户、公告比概念名更重要"],
+          ["看K线", "产业强也要等量价确认"]
+        ]
+      },
+      {
+        title: "电子布、树脂、铜箔：覆铜板的三种关键输入",
+        tag: "材料层",
+        explainTitle: "材料先决定PCB性能上限",
+        explain: "电子布提供强度和尺寸稳定，树脂决定低损耗和耐热，铜箔负责导电线路。AI服务器越高速，对低损耗材料的要求越高。",
+        focus: ["fabric", "resin", "copper", "ccl"],
+        paths: ["fabric-ccl", "resin-ccl", "copper-ccl"],
+        camera: { pos: [-9.6, 7.2, 14.8], look: [-7.4, 0.05, 0.0] },
+        signals: [
+          ["电子布", "代表：宏和科技、中国巨石、中材科技"],
+          ["树脂", "代表：东材科技、圣泉集团"],
+          ["铜箔", "代表：诺德股份、嘉元科技、德福科技、铜冠铜箔"],
+          ["风险", "普通玻纤题材不能等同高端电子布"]
+        ]
+      },
+      {
+        title: "覆铜板到PCB：从基材变成硬件骨架",
+        tag: "承载层",
+        explainTitle: "PCB承载、连接、供电、散热",
+        explain: "PCB不是简单绿板。AI服务器、高速交换机和光模块越复杂，就越需要高层数、高速、高可靠PCB。",
+        focus: ["ccl", "pcb"],
+        paths: ["ccl-pcb"],
+        camera: { pos: [-1.8, 5.8, 10.8], look: [0.2, 0.0, 0.0] },
+        signals: [
+          ["覆铜板", "代表：生益科技、南亚新材、华正新材"],
+          ["PCB", "代表：沪电、鹏鼎、深南、胜宏、东山"],
+          ["关键", "高层数、高速、低损耗、可靠性"],
+          ["买点", "涨价逻辑还要看放量站稳"]
+        ]
+      },
+      {
+        title: "MLCC：不是算力本身，却决定芯片能不能稳定跑",
+        tag: "板级元件",
+        explainTitle: "电源稳定是高算力系统的底层条件",
+        explain: "算力芯片瞬时电流变化很大，PCB上需要大量MLCC滤波、去耦、稳压。它不是AI芯片，但会影响系统稳定性。",
+        focus: ["pcb", "mlcc", "compute"],
+        paths: ["pcb-mlcc", "pcb-compute"],
+        camera: { pos: [6.0, 5.8, 10.8], look: [5.5, 0.5, 0.0] },
+        signals: [
+          ["MLCC", "代表：风华高科、三环集团、火炬电子"],
+          ["作用", "滤波、去耦、稳压"],
+          ["边界", "普通MLCC竞争激烈"],
+          ["判断", "看规格升级和服务器需求占比"]
+        ]
+      },
+      {
+        title: "算力芯片与存储芯片：一个计算，一个喂数据",
+        tag: "核心器件",
+        explainTitle: "算力密度和存储带宽必须一起看",
+        explain: "GPU、ASIC、CPU决定计算能力；DRAM、NAND、HBM决定数据供给。AI训练不是只看芯片算得快，还要看存储带宽和封装接口。",
+        focus: ["pcb", "compute", "memory"],
+        paths: ["pcb-compute", "pcb-memory"],
+        camera: { pos: [8.2, 7.2, 12.6], look: [5.3, -0.3, 1.7] },
+        signals: [
+          ["算力芯片", "代表：寒武纪、海光、龙芯、景嘉微"],
+          ["存储芯片", "代表：兆易、澜起、江波龙、佰维"],
+          ["瓶颈", "HBM、接口、先进封装也可能更关键"],
+          ["风险", "核心票强，但高位追涨风险更高"]
+        ]
+      },
+      {
+        title: "CPO与光互联：把单台服务器连成算力集群",
+        tag: "高速互联",
+        explainTitle: "AI数据中心需要更低功耗的高速连接",
+        explain: "CPO、光模块、光芯片和连接器负责降低传输损耗和功耗，让算力节点能横向扩展。它不是PCB上游，而是数据中心互联层。",
+        focus: ["compute", "cpo", "dc"],
+        paths: ["compute-cpo", "cpo-dc"],
+        camera: { pos: [9.8, 6.8, 8.4], look: [7.8, 2.1, -2.3] },
+        signals: [
+          ["CPO/光模块", "代表：中际旭创、新易盛、天孚、光迅"],
+          ["服务器", "代表：工业富联、浪潮信息、中兴通讯"],
+          ["算力租赁", "利通电子属于服务/资产运营层"],
+          ["风险", "公告澄清、放量滞涨、高位筹码松动要先控仓"]
+        ]
+      }
+    ];
+
+    const nodes = [
+      { id: "fabric", name: "电子布", rep: "宏和 / 巨石 / 中材", color: 0xff8a3d, pos: [-12, 2.8, -3.4], size: [2.4, .7, 1.6], kind: "material" },
+      { id: "resin", name: "树脂", rep: "东材 / 圣泉", color: 0xf2bf57, pos: [-12, .2, 0], size: [2.1, .7, 1.6], kind: "material" },
+      { id: "copper", name: "铜箔", rep: "诺德 / 嘉元 / 德福 / 铜冠", color: 0xd87935, pos: [-10.5, .35, 3.45], size: [2.2, .42, 1.7], kind: "material" },
+      { id: "ccl", name: "覆铜板 CCL", rep: "生益 / 南亚 / 华正", color: 0xff9a48, pos: [-6, .2, 0], size: [3.0, .48, 2.1], kind: "board" },
+      { id: "pcb", name: "PCB", rep: "沪电 / 鹏鼎 / 深南 / 胜宏", color: 0x26c778, pos: [0, 0, 0], size: [4.5, .35, 3.0], kind: "pcb" },
+      { id: "mlcc", name: "MLCC", rep: "风华 / 三环 / 火炬", color: 0xffd36a, pos: [5.5, 2.4, -2.8], size: [2.1, .8, 1.25], kind: "component" },
+      { id: "compute", name: "算力芯片", rep: "寒武纪 / 海光 / 龙芯 / 景嘉微", color: 0x4d9bff, pos: [5.8, .05, 0], size: [2.2, .72, 2.0], kind: "chip" },
+      { id: "memory", name: "存储芯片", rep: "兆易 / 澜起 / 江波龙 / 佰维", color: 0x8b6bff, pos: [5.2, -0.9, 3.25], size: [2.2, .65, 1.6], kind: "chip" },
+      { id: "cpo", name: "CPO / 光模块", rep: "中际 / 新易盛 / 天孚 / 光迅", color: 0x28d9e6, pos: [11.3, 2.2, -1.5], size: [2.4, .65, 1.55], kind: "optics" },
+      { id: "dc", name: "数据中心", rep: "工业富联 / 浪潮信息 / 中兴", color: 0xb7c9d8, pos: [14.2, 0, -5.0], size: [2.8, 2.4, 2.0], kind: "rack" }
+    ];
+
+    const nodeDetails = {
+      fabric: {
+        intro: "电子布是玻璃纤维织成的基布，像覆铜板里的骨架，负责强度、尺寸稳定和耐热基础。",
+        items: [
+          ["代表企业", "宏和科技、中国巨石、中材科技等。"],
+          ["产业作用", "和树脂、铜箔一起层压成覆铜板，决定PCB基材的稳定性上限。"],
+          ["关键看点", "高频高速、低介电损耗、低热膨胀材料是否真正紧缺。"],
+          ["风险误区", "普通玻纤涨价不等于高端电子布瓶颈，公告澄清要单独看。"]
+        ]
+      },
+      resin: {
+        intro: "树脂是覆铜板里的绝缘和粘结材料，决定低损耗、耐热、可靠性和加工窗口。",
+        items: [
+          ["代表企业", "东材科技、圣泉集团等。"],
+          ["产业作用", "把玻纤布和铜箔粘在一起，同时影响高速信号损耗。"],
+          ["关键看点", "低损耗树脂、特种环氧、PPO/PTFE等材料升级。"],
+          ["风险误区", "化工品价格波动和高端材料卡位不是一回事。"]
+        ]
+      },
+      copper: {
+        intro: "铜箔负责把电信号变成可布线的导电层，越是高速高密度PCB，对铜箔厚度、粗糙度和一致性要求越高。",
+        items: [
+          ["代表企业", "诺德股份、嘉元科技、德福科技、铜冠铜箔等。"],
+          ["产业作用", "提供PCB导电线路的基础材料，是覆铜板的重要输入。"],
+          ["关键看点", "电子电路铜箔、HVLP低轮廓铜箔、产能结构和客户认证。"],
+          ["风险误区", "锂电铜箔和电子电路铜箔不能简单等同，需求弹性不同。"]
+        ]
+      },
+      ccl: {
+        intro: "覆铜板是电子布、树脂、铜箔层压后的板材，是PCB的基材，直接连接材料端和PCB制造端。",
+        items: [
+          ["代表企业", "生益科技、南亚新材、华正新材等。"],
+          ["产业作用", "决定PCB的损耗、耐热、尺寸稳定和加工良率。"],
+          ["关键看点", "高频高速板材、服务器/交换机订单、涨价是否能兑现到利润。"],
+          ["风险误区", "题材热度高不等于所有覆铜板公司都受益同等。"]
+        ]
+      },
+      pcb: {
+        intro: "PCB是承载芯片、电容、连接器和信号走线的硬件骨架，AI服务器越复杂，板级承载越重要。",
+        items: [
+          ["代表企业", "沪电股份、鹏鼎控股、深南电路、胜宏科技、东山精密等。"],
+          ["产业作用", "把上游材料加工成能承载高速信号和高功耗器件的板。"],
+          ["关键看点", "AI服务器、高层数、高速背板、HDI、客户结构和良率。"],
+          ["风险误区", "PCB板块很宽，消费电子PCB和AI服务器PCB弹性不同。"]
+        ]
+      },
+      mlcc: {
+        intro: "MLCC不是算力本身，但承担滤波、去耦、稳压，帮助高功耗芯片稳定工作。",
+        items: [
+          ["代表企业", "风华高科、三环集团、火炬电子、宏达电子等。"],
+          ["产业作用", "为板级供电和信号稳定提供基础元件。"],
+          ["关键看点", "高容、高可靠、高端规格占比和国产替代。"],
+          ["风险误区", "普通MLCC竞争激烈，不能只因概念相同就当高端瓶颈。"]
+        ]
+      },
+      compute: {
+        intro: "算力芯片负责计算，决定训练和推理的核心算力密度，是AI硬件最核心但也最容易高估值化的环节。",
+        items: [
+          ["代表企业", "寒武纪、海光信息、龙芯中科、景嘉微等。"],
+          ["产业作用", "提供GPU、ASIC、CPU等计算能力。"],
+          ["关键看点", "产品性能、客户订单、生态适配、先进封装和供给约束。"],
+          ["风险误区", "强产业逻辑不等于任何价格都能买，估值和兑现节奏很关键。"]
+        ]
+      },
+      memory: {
+        intro: "存储芯片负责喂数据，AI训练不仅要算得快，还要数据供给跟得上，HBM和高速接口尤其关键。",
+        items: [
+          ["代表企业", "兆易创新、澜起科技、江波龙、佰维存储等。"],
+          ["产业作用", "提供DRAM、NAND、模组、接口芯片和数据缓冲能力。"],
+          ["关键看点", "存储周期、HBM链条、DDR5/接口芯片、模组价格和库存。"],
+          ["风险误区", "存储强周期属性明显，价格反转和业绩反转要分开看。"]
+        ]
+      },
+      cpo: {
+        intro: "CPO和光模块负责把算力节点高速连接起来，目标是降低传输损耗、功耗和延迟。",
+        items: [
+          ["代表企业", "中际旭创、新易盛、天孚通信、光迅科技等。"],
+          ["产业作用", "把服务器和交换机里的算力节点连成集群。"],
+          ["关键看点", "800G/1.6T、硅光、封装、海外客户订单和毛利率。"],
+          ["风险误区", "高景气赛道也会有估值过热、放量滞涨和订单预期差。"]
+        ]
+      },
+      dc: {
+        intro: "数据中心是算力落地的载体，服务器、机柜、网络、供电和散热共同决定算力能不能稳定运行。",
+        items: [
+          ["代表企业", "工业富联、浪潮信息、中兴通讯等；利通电子更偏算力服务/资产运营层。"],
+          ["产业作用", "把芯片、板卡、光互联和电力散热变成可用算力。"],
+          ["关键看点", "AI服务器订单、客户结构、交付节奏、电力和散热瓶颈。"],
+          ["风险误区", "算力服务、服务器制造、IDC运营不是同一种商业模式。"]
+        ]
+      }
+    };
+
+    const pathDefs = [
+      ["fabric-ccl", "fabric", "ccl", 0xff8a3d],
+      ["resin-ccl", "resin", "ccl", 0xff8a3d],
+      ["copper-ccl", "copper", "ccl", 0xff8a3d],
+      ["ccl-pcb", "ccl", "pcb", 0x32d17d],
+      ["pcb-mlcc", "pcb", "mlcc", 0xffd36a],
+      ["pcb-compute", "pcb", "compute", 0x4d9bff],
+      ["pcb-memory", "pcb", "memory", 0x8b6bff],
+      ["compute-cpo", "compute", "cpo", 0x28d9e6],
+      ["cpo-dc", "cpo", "dc", 0x28d9e6]
+    ];
+
+    const canvas = document.getElementById("scene");
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    } catch (error) {
+      window.__show3dError("WebGL 初始化失败：" + (error && error.message ? error.message : "浏览器没有创建 3D 上下文") + "。请确认浏览器启用硬件加速，或先看 2D 版。");
+      throw error;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x071018, 0.028);
+
+    const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
+    camera.position.set(1, 8, 18);
+
+    const ambient = new THREE.AmbientLight(0xb9d7f0, 0.7);
+    scene.add(ambient);
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(2, 12, 8);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    scene.add(key);
+    const cyanLight = new THREE.PointLight(0x28d9e6, 2.5, 28);
+    cyanLight.position.set(8, 4, -2);
+    scene.add(cyanLight);
+    const orangeLight = new THREE.PointLight(0xff8a3d, 2, 24);
+    orangeLight.position.set(-8, 3, 2);
+    scene.add(orangeLight);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(42, 26, 40, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0a1520, roughness: 0.8, metalness: 0.2 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -1.2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(42, 42, 0x2b4659, 0x19303f);
+    grid.position.y = -1.18;
+    scene.add(grid);
+
+    const nodeMap = new Map();
+    const labelSprites = [];
+    const pathMap = new Map();
+    const particles = [];
+    const clickableObjects = [];
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function roundedBoxGeometry(width, height, depth) {
+      return new THREE.BoxGeometry(width, height, depth, 4, 1, 4);
+    }
+
+    function makeCanvasLabel(title, subtitle, accent) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 768;
+      canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(6, 14, 22, 0.78)";
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 3;
+      roundRect(ctx, 18, 18, 732, 210, 22);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = `#${accent.toString(16).padStart(6, "0")}`;
+      ctx.fillRect(42, 44, 8, 128);
+      ctx.fillStyle = "#f4f8fb";
+      ctx.font = "800 48px Microsoft YaHei, Segoe UI, Arial";
+      ctx.fillText(title, 76, 88);
+      ctx.fillStyle = "#b6c8d4";
+      ctx.font = "700 28px Microsoft YaHei, Segoe UI, Arial";
+      wrapText(ctx, subtitle, 76, 136, 630, 36);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(3.15, 1.05, 1);
+      return sprite;
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + width, y, x + width, y + height, radius);
+      ctx.arcTo(x + width, y + height, x, y + height, radius);
+      ctx.arcTo(x, y + height, x, y, radius);
+      ctx.arcTo(x, y, x + width, y, radius);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split("/");
+      let line = "";
+      let lineIndex = 0;
+      for (let i = 0; i < words.length; i += 1) {
+        const test = line ? `${line}/${words[i]}` : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          ctx.fillText(line, x, y + lineIndex * lineHeight);
+          line = words[i];
+          lineIndex += 1;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line, x, y + lineIndex * lineHeight);
+    }
+
+    function addPins(group, size) {
+      const [w, h, d] = size;
+      const pinMat = new THREE.MeshStandardMaterial({ color: 0xb7c9d8, roughness: 0.35, metalness: 0.4 });
+      const pinGeo = new THREE.BoxGeometry(0.12, 0.12, 0.28);
+      for (let i = 0; i < 6; i += 1) {
+        const z = -d / 2 + 0.28 + i * (d - 0.56) / 5;
+        const left = new THREE.Mesh(pinGeo, pinMat);
+        left.position.set(-w / 2 - 0.08, h / 2, z);
+        left.castShadow = true;
+        group.add(left);
+        const right = left.clone();
+        right.position.x = w / 2 + 0.08;
+        group.add(right);
+      }
+    }
+
+    function solidMat(color, options = {}) {
+      return new THREE.MeshStandardMaterial({
+        color,
+        roughness: options.roughness ?? 0.48,
+        metalness: options.metalness ?? 0.14,
+        emissive: color,
+        emissiveIntensity: options.emissiveIntensity ?? 0.045,
+        transparent: options.transparent ?? false,
+        opacity: options.opacity ?? 1
+      });
+    }
+
+    function addMesh(group, geometry, material, position = [0, 0, 0], rotation = [0, 0, 0]) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(...position);
+      mesh.rotation.set(...rotation);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      return mesh;
+    }
+
+    function addLineBox(group, color, width, depth, x, z, y = 0.08) {
+      const mat = new THREE.MeshBasicMaterial({ color });
+      return addMesh(group, new THREE.BoxGeometry(width, 0.035, depth), mat, [x, y, z]);
+    }
+
+    function makeFabricModel() {
+      const root = new THREE.Group();
+      const primary = solidMat(0xf2d190, { roughness: 0.78, metalness: 0.02 });
+      const threadA = solidMat(0xffefe0, { roughness: 0.84, metalness: 0.01 });
+      const threadB = solidMat(0xd9b678, { roughness: 0.84, metalness: 0.01 });
+      addMesh(root, new THREE.BoxGeometry(2.7, 0.08, 1.8), primary, [0, 0, 0]);
+      for (let i = 0; i < 8; i += 1) {
+        addMesh(root, new THREE.BoxGeometry(2.65, 0.035, 0.035), i % 2 ? threadA : threadB, [0, 0.08, -0.75 + i * 0.21]);
+      }
+      for (let i = 0; i < 7; i += 1) {
+        addMesh(root, new THREE.BoxGeometry(0.035, 0.04, 1.7), i % 2 ? threadB : threadA, [-1.1 + i * 0.36, 0.105, 0]);
+      }
+      const roll = addMesh(root, new THREE.CylinderGeometry(0.28, 0.28, 1.9, 28), primary, [-1.52, 0.22, 0], [Math.PI / 2, 0, 0]);
+      roll.scale.x = 1.05;
+      addMesh(root, new THREE.CylinderGeometry(0.08, 0.08, 2.05, 18), solidMat(0xe7eef4, { metalness: 0.25 }), [-1.52, 0.22, 0], [Math.PI / 2, 0, 0]);
+      return { root, material: primary };
+    }
+
+    function makeResinModel() {
+      const root = new THREE.Group();
+      const primary = solidMat(0xf2bf57, { roughness: 0.34, metalness: 0.02, transparent: true, opacity: 0.86 });
+      const glass = solidMat(0xd9efff, { roughness: 0.12, metalness: 0, transparent: true, opacity: 0.30 });
+      const lid = solidMat(0x475766, { roughness: 0.4, metalness: 0.25 });
+      addMesh(root, new THREE.CylinderGeometry(0.62, 0.72, 1.45, 32), glass, [0, 0.38, 0]);
+      addMesh(root, new THREE.CylinderGeometry(0.58, 0.66, 1.22, 32), primary, [0, 0.26, 0]);
+      addMesh(root, new THREE.CylinderGeometry(0.48, 0.48, 0.28, 32), lid, [0, 1.2, 0]);
+      const drop = addMesh(root, new THREE.SphereGeometry(0.25, 24, 20), primary, [0.92, 0.48, -0.35]);
+      drop.scale.set(0.78, 1.35, 0.78);
+      addMesh(root, new THREE.ConeGeometry(0.16, 0.42, 24), primary, [0.92, 0.82, -0.35], [Math.PI, 0, 0]);
+      addMesh(root, new THREE.BoxGeometry(1.8, 0.06, 1.25), solidMat(0x2b3845, { roughness: 0.7 }), [0, -0.44, 0]);
+      return { root, material: primary };
+    }
+
+    function makeCopperModel() {
+      const root = new THREE.Group();
+      const primary = solidMat(0xd87935, { roughness: 0.28, metalness: 0.62 });
+      const edge = solidMat(0xffb064, { roughness: 0.22, metalness: 0.72 });
+      addMesh(root, new THREE.CylinderGeometry(0.58, 0.58, 1.7, 36), primary, [-0.75, 0.26, 0], [Math.PI / 2, 0, 0]);
+      addMesh(root, new THREE.CylinderGeometry(0.19, 0.19, 1.82, 32), solidMat(0x6d7480, { metalness: 0.45 }), [-0.75, 0.26, 0], [Math.PI / 2, 0, 0]);
+      addMesh(root, new THREE.BoxGeometry(2.1, 0.055, 1.55), primary, [0.45, 0.02, 0]);
+      addMesh(root, new THREE.BoxGeometry(2.1, 0.025, 0.06), edge, [0.45, 0.08, -0.77]);
+      addMesh(root, new THREE.BoxGeometry(2.1, 0.025, 0.06), edge, [0.45, 0.08, 0.77]);
+      return { root, material: primary };
+    }
+
+    function makeCclModel() {
+      const root = new THREE.Group();
+      const primary = solidMat(0xff9a48, { roughness: 0.38, metalness: 0.22 });
+      const laminate = solidMat(0xe8c174, { roughness: 0.58, metalness: 0.02 });
+      const glass = solidMat(0xf7f0d1, { roughness: 0.64, metalness: 0.02 });
+      addMesh(root, new THREE.BoxGeometry(3.1, 0.08, 2.15), primary, [0, 0.28, 0]);
+      addMesh(root, new THREE.BoxGeometry(3, 0.12, 2.05), laminate, [0, 0.16, 0]);
+      addMesh(root, new THREE.BoxGeometry(2.95, 0.08, 2), glass, [0, 0.04, 0]);
+      addMesh(root, new THREE.BoxGeometry(3, 0.12, 2.05), laminate, [0, -0.08, 0]);
+      addMesh(root, new THREE.BoxGeometry(3.1, 0.08, 2.15), primary, [0, -0.22, 0]);
+      for (let i = 0; i < 4; i += 1) {
+        addMesh(root, new THREE.BoxGeometry(2.45, 0.025, 0.045), solidMat(0xffffff, { roughness: 0.7 }), [0, 0.07, -0.68 + i * 0.45]);
+      }
+      return { root, material: primary };
+    }
+
+    function makePcbModel() {
+      const root = new THREE.Group();
+      const primary = solidMat(0x26c778, { roughness: 0.46, metalness: 0.08 });
+      const pad = solidMat(0xf2d36b, { roughness: 0.22, metalness: 0.55 });
+      const dark = solidMat(0x153244, { roughness: 0.5, metalness: 0.18 });
+      addMesh(root, new THREE.BoxGeometry(4.7, 0.18, 3.1), primary, [0, 0, 0]);
+      for (let i = 0; i < 6; i += 1) {
+        addLineBox(root, 0xd8ffe8, 3.65 - i * 0.18, 0.045, -0.1 + i * 0.06, -1.05 + i * 0.36, 0.13);
+      }
+      for (let i = 0; i < 5; i += 1) {
+        addMesh(root, new THREE.CylinderGeometry(0.1, 0.1, 0.035, 18), pad, [-1.95 + i * 0.42, 0.16, 1.12], [Math.PI / 2, 0, 0]);
+        addMesh(root, new THREE.CylinderGeometry(0.1, 0.1, 0.035, 18), pad, [1.95 - i * 0.42, 0.16, -1.12], [Math.PI / 2, 0, 0]);
+      }
+      addMesh(root, new THREE.BoxGeometry(0.72, 0.16, 0.56), dark, [-1.1, 0.22, -0.25]);
+      addMesh(root, new THREE.BoxGeometry(0.55, 0.12, 0.42), solidMat(0xd7e1e8, { metalness: 0.18 }), [1.15, 0.2, 0.42]);
+      addMesh(root, new THREE.BoxGeometry(0.34, 0.12, 0.9), pad, [2, 0.2, 0]);
+      return { root, material: primary };
+    }
+
+    function makeMlccModel() {
+      const root = new THREE.Group();
+      const primary = solidMat(0xffd36a, { roughness: 0.42, metalness: 0.06 });
+      const metal = solidMat(0xc8d1d8, { roughness: 0.2, metalness: 0.58 });
+      addMesh(root, new THREE.BoxGeometry(1.75, 0.62, 0.92), primary, [0, 0.15, 0]);
+      addMesh(root, new THREE.BoxGeometry(0.24, 0.7, 1), metal, [-1, 0.15, 0]);
+      addMesh(root, new THREE.BoxGeometry(0.24, 0.7, 1), metal, [1, 0.15, 0]);
+      for (let i = 0; i < 3; i += 1) {
+        addMesh(root, new THREE.BoxGeometry(1.1, 0.035, 0.96), solidMat(0xf7e3a2, { roughness: 0.5 }), [0, -0.02 + i * 0.17, 0]);
+      }
+      return { root, material: primary };
+    }
+
+    function makeComputeChipModel() {
+      const root = new THREE.Group();
+      const primary = solidMat(0x4d9bff, { roughness: 0.34, metalness: 0.45 });
+      const substrate = solidMat(0x1c7a55, { roughness: 0.5, metalness: 0.1 });
+      const black = solidMat(0x172635, { roughness: 0.46, metalness: 0.22 });
+      addMesh(root, new THREE.BoxGeometry(2.55, 0.2, 2.35), substrate, [0, -0.04, 0]);
+      addMesh(root, new THREE.BoxGeometry(1.55, 0.46, 1.42), black, [0, 0.24, 0]);
+      addMesh(root, new THREE.BoxGeometry(1.08, 0.14, 0.96), primary, [0, 0.56, 0]);
+      addPins(root, [2.35, 0.48, 2.05]);
+      for (let i = 0; i < 5; i += 1) {
+        addMesh(root, new THREE.BoxGeometry(0.08, 0.12, 0.38), solidMat(0xc9d8e6, { metalness: 0.42 }), [-0.5 + i * 0.25, 0.72, 0]);
+      }
+      return { root, material: primary };
+    }
+
+    function makeMemoryModel() {
+      const root = new THREE.Group();
+      const primary = solidMat(0x8b6bff, { roughness: 0.42, metalness: 0.16 });
+      const board = solidMat(0x245b44, { roughness: 0.52, metalness: 0.08 });
+      const gold = solidMat(0xf2c85b, { roughness: 0.22, metalness: 0.62 });
+      addMesh(root, new THREE.BoxGeometry(2.7, 0.15, 1.1), board, [0, 0, 0]);
+      for (let i = 0; i < 4; i += 1) {
+        addMesh(root, new THREE.BoxGeometry(0.45, 0.22, 0.68), primary, [-0.82 + i * 0.55, 0.2, -0.08]);
+      }
+      for (let i = 0; i < 9; i += 1) {
+        addMesh(root, new THREE.BoxGeometry(0.09, 0.04, 0.22), gold, [-1.05 + i * 0.26, 0.14, 0.65]);
+      }
+      return { root, material: primary };
+    }
+
+    function makeCpoModel() {
+      const root = new THREE.Group();
+      const primary = solidMat(0x28d9e6, { roughness: 0.28, metalness: 0.5 });
+      const shell = solidMat(0x8aa5b8, { roughness: 0.32, metalness: 0.38 });
+      const lens = solidMat(0x9df7ff, { roughness: 0.08, metalness: 0.08, transparent: true, opacity: 0.78 });
+      addMesh(root, new THREE.BoxGeometry(2.35, 0.55, 1.32), shell, [0, 0.12, 0]);
+      addMesh(root, new THREE.BoxGeometry(1.45, 0.36, 0.72), primary, [-0.16, 0.22, 0]);
+      addMesh(root, new THREE.CylinderGeometry(0.18, 0.18, 0.12, 24), lens, [1.25, 0.26, -0.28], [Math.PI / 2, 0, 0]);
+      addMesh(root, new THREE.CylinderGeometry(0.18, 0.18, 0.12, 24), lens, [1.25, 0.26, 0.28], [Math.PI / 2, 0, 0]);
+      for (let i = 0; i < 2; i += 1) {
+        const z = i ? 0.28 : -0.28;
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(1.32, 0.25, z),
+          new THREE.Vector3(1.95, 0.9, z + (i ? 0.55 : -0.55)),
+          new THREE.Vector3(2.65, 0.32, z + (i ? 0.9 : -0.9))
+        ]);
+        const tube = addMesh(root, new THREE.TubeGeometry(curve, 32, 0.035, 8, false), solidMat(0x28d9e6, { roughness: 0.22, metalness: 0.2 }));
+        tube.castShadow = false;
+      }
+      return { root, material: primary };
+    }
+
+    function makeRackModel() {
+      const root = new THREE.Group();
+      const primary = solidMat(0xb7c9d8, { roughness: 0.4, metalness: 0.28 });
+      const dark = solidMat(0x1f3342, { roughness: 0.55, metalness: 0.25 });
+      const light = new THREE.MeshBasicMaterial({ color: 0x28d9e6 });
+      addMesh(root, new THREE.BoxGeometry(2.8, 2.5, 1.45), primary, [0, 0.45, 0]);
+      addMesh(root, new THREE.BoxGeometry(2.38, 2.05, 0.08), dark, [0, 0.47, 0.75]);
+      for (let i = 0; i < 5; i += 1) {
+        addMesh(root, new THREE.BoxGeometry(2.12, 0.12, 0.12), solidMat(0x2e4658, { metalness: 0.18 }), [0, -0.3 + i * 0.38, 0.86]);
+        addMesh(root, new THREE.SphereGeometry(0.045, 12, 8), light, [0.9, -0.3 + i * 0.38, 0.94]);
+      }
+      return { root, material: primary };
+    }
+
+    function makeNodeModel(node) {
+      if (node.id === "fabric") return makeFabricModel();
+      if (node.id === "resin") return makeResinModel();
+      if (node.id === "copper") return makeCopperModel();
+      if (node.id === "ccl") return makeCclModel();
+      if (node.id === "pcb") return makePcbModel();
+      if (node.id === "mlcc") return makeMlccModel();
+      if (node.id === "compute") return makeComputeChipModel();
+      if (node.id === "memory") return makeMemoryModel();
+      if (node.id === "cpo") return makeCpoModel();
+      if (node.id === "dc") return makeRackModel();
+      const material = solidMat(node.color);
+      const root = new THREE.Group();
+      addMesh(root, roundedBoxGeometry(...node.size), material);
+      return { root, material };
+    }
+
+    nodes.forEach((node) => {
+      const group = new THREE.Group();
+      group.position.set(...node.pos);
+      const built = makeNodeModel(node);
+      const mesh = built.root;
+      const material = built.material;
+      group.add(mesh);
+
+      const label = makeCanvasLabel(node.name, `代表：${node.rep}`, node.color);
+      label.position.set(0, node.size[1] + 1.05, 0);
+      group.add(label);
+      labelSprites.push(label);
+      group.traverse((object) => {
+        if (object.isMesh || object.isSprite) {
+          object.userData.nodeId = node.id;
+          clickableObjects.push(object);
+        }
+      });
+
+      scene.add(group);
+      nodeMap.set(node.id, { ...node, group, mesh, material, basePos: group.position.clone(), label });
+    });
+
+    function pointFor(id) {
+      return nodeMap.get(id).group.position.clone();
+    }
+
+    pathDefs.forEach(([id, from, to, color]) => {
+      const start = pointFor(from);
+      const end = pointFor(to);
+      const mid = start.clone().lerp(end, 0.5);
+      mid.y += 1.0 + Math.abs(end.z - start.z) * 0.12;
+      const curve = new THREE.CatmullRomCurve3([start, mid, end]);
+      const geometry = new THREE.TubeGeometry(curve, 64, 0.055, 10, false);
+      const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.28 });
+      const tube = new THREE.Mesh(geometry, material);
+      scene.add(tube);
+
+      const particleGeo = new THREE.SphereGeometry(0.13, 16, 16);
+      const particleMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.88 });
+      const particle = new THREE.Mesh(particleGeo, particleMat);
+      scene.add(particle);
+      particles.push({ id, curve, mesh: particle, offset: Math.random() });
+      pathMap.set(id, { id, curve, tube, material, color });
+    });
+
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 500;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i += 1) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 58;
+      starPositions[i * 3 + 1] = Math.random() * 24 + 2;
+      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 44;
+    }
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x8cb7d5, size: 0.035, transparent: true, opacity: 0.55 })));
+
+    const chaptersEl = document.getElementById("chapters");
+    const titleEl = document.getElementById("sceneTitle");
+    const kickerEl = document.getElementById("kicker");
+    const taglineEl = document.getElementById("tagline");
+    const explainTitleEl = document.getElementById("explainTitle");
+    const explainTextEl = document.getElementById("explainText");
+    const signalsEl = document.getElementById("signals");
+    const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const timeline = document.getElementById("timeline");
+    const progressLabel = document.getElementById("progressLabel");
+    const detailPanel = document.getElementById("nodeDetail");
+    const detailClose = document.getElementById("detailClose");
+    const detailKicker = document.getElementById("detailKicker");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailIntro = document.getElementById("detailIntro");
+    const detailGrid = document.getElementById("detailGrid");
+
+    let sceneIndex = 0;
+    let localProgress = 0;
+    let playing = true;
+    let selectedNodeId = null;
+    let targetCam = new THREE.Vector3(...scenes[0].camera.pos);
+    let targetLook = new THREE.Vector3(...scenes[0].camera.look);
+    let currentLook = targetLook.clone();
+    const orbit = {
+      dragging: false,
+      pointerId: null,
+      lastX: 0,
+      lastY: 0,
+      startX: 0,
+      startY: 0,
+      moved: false,
+      spherical: new THREE.Spherical(),
+      minRadius: 6,
+      maxRadius: 32
+    };
+
+    function clampOrbit() {
+      orbit.spherical.radius = THREE.MathUtils.clamp(orbit.spherical.radius, orbit.minRadius, orbit.maxRadius);
+      orbit.spherical.phi = THREE.MathUtils.clamp(orbit.spherical.phi, 0.26, 1.48);
+    }
+
+    function syncOrbitFromCamera() {
+      orbit.spherical.setFromVector3(camera.position.clone().sub(currentLook));
+      clampOrbit();
+      targetLook.copy(currentLook);
+      targetCam.copy(camera.position);
+    }
+
+    function syncOrbitFromTarget() {
+      orbit.spherical.setFromVector3(targetCam.clone().sub(targetLook));
+      clampOrbit();
+    }
+
+    function applyOrbitToTarget() {
+      clampOrbit();
+      targetCam.copy(targetLook.clone().add(new THREE.Vector3().setFromSpherical(orbit.spherical)));
+    }
+
+    function resetSceneCamera() {
+      const s = scenes[sceneIndex];
+      targetCam = new THREE.Vector3(...s.camera.pos);
+      targetLook = new THREE.Vector3(...s.camera.look);
+      syncOrbitFromTarget();
+    }
+
+    function focusNode(nodeId) {
+      const node = nodeMap.get(nodeId);
+      if (!node) return;
+      const focus = node.group.position.clone().add(new THREE.Vector3(0, Math.max(node.size[1], 0.7), 0));
+      const direction = camera.position.clone().sub(currentLook);
+      if (direction.lengthSq() < 0.001) direction.set(0, 4, 8);
+      direction.normalize();
+      const radius = node.kind === "rack" ? 7.6 : 5.6;
+      targetLook = focus;
+      targetCam = focus.clone().add(direction.multiplyScalar(radius)).add(new THREE.Vector3(0, 1.5, 0));
+      syncOrbitFromTarget();
+    }
+
+    function openNodeDetail(nodeId) {
+      const node = nodeMap.get(nodeId);
+      const detail = nodeDetails[nodeId];
+      if (!node || !detail) return;
+      selectedNodeId = nodeId;
+      playing = false;
+      playBtn.textContent = "播放";
+      detailKicker.textContent = "已聚焦：" + node.name;
+      detailTitle.textContent = node.name;
+      detailIntro.textContent = detail.intro;
+      detailGrid.innerHTML = detail.items.map(([label, text]) => (
+        `<div class="detail-item"><b>${label}</b><span>${text}</span></div>`
+      )).join("");
+      detailPanel.hidden = false;
+      focusNode(nodeId);
+      updateHighlight();
+    }
+
+    function pickNode(event) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableObjects, false);
+      const hit = hits.find((item) => item.object.userData && item.object.userData.nodeId);
+      return hit ? hit.object.userData.nodeId : null;
+    }
+
+    function renderChapters() {
+      chaptersEl.innerHTML = scenes.map((s, i) => `
+        <button class="chapter" type="button" data-index="${i}" aria-current="${i === sceneIndex}">
+          <div class="chapter-index">${i + 1}</div>
+          <div>
+            <div class="chapter-name">${s.tag}</div>
+            <div class="chapter-desc">${s.title}</div>
+          </div>
+        </button>
+      `).join("");
+      chaptersEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => setScene(Number(btn.dataset.index), true));
+      });
+    }
+
+    function setScene(index, resetProgress = true) {
+      sceneIndex = (index + scenes.length) % scenes.length;
+      if (resetProgress) localProgress = 0;
+      selectedNodeId = null;
+      if (detailPanel) detailPanel.hidden = true;
+      const s = scenes[sceneIndex];
+      titleEl.textContent = s.title;
+      kickerEl.textContent = `第 ${sceneIndex + 1} 段 / ${scenes.length} 段`;
+      taglineEl.textContent = s.explain;
+      explainTitleEl.textContent = s.explainTitle;
+      explainTextEl.textContent = s.explain;
+      signalsEl.innerHTML = s.signals.map(([a, b]) => `<div class="signal"><b>${a}</b><span>${b}</span></div>`).join("");
+      targetCam = new THREE.Vector3(...s.camera.pos);
+      targetLook = new THREE.Vector3(...s.camera.look);
+      syncOrbitFromTarget();
+      renderChapters();
+      updateHighlight();
+    }
+
+    function updateHighlight() {
+      const s = scenes[sceneIndex];
+      nodeMap.forEach((node, id) => {
+        const active = s.focus.includes(id);
+        const selected = selectedNodeId === id;
+        node.material.emissiveIntensity = selected ? 0.85 : active ? 0.45 : 0.03;
+        node.mesh.scale.setScalar(selected ? 1.28 : active ? 1.08 : 0.92);
+        node.label.material.opacity = selected ? 1 : active ? 1 : 0.28;
+      });
+      pathMap.forEach((path, id) => {
+        const active = s.paths.includes(id);
+        path.material.opacity = active ? 0.85 : 0.14;
+      });
+      particles.forEach((p) => {
+        p.mesh.visible = s.paths.includes(p.id);
+      });
+    }
+
+    function resize() {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
+
+    function advance(delta) {
+      if (!playing) return;
+      localProgress += delta * 8.3;
+      if (localProgress >= 100) {
+        if (sceneIndex < scenes.length - 1) {
+          setScene(sceneIndex + 1, true);
+        } else {
+          localProgress = 100;
+          playing = false;
+          playBtn.textContent = "播放";
+        }
+      }
+      timeline.value = String(Math.round(localProgress));
+      progressLabel.textContent = `${Math.round(localProgress)}%`;
+    }
+
+    const clock = new THREE.Clock();
+    function animate() {
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+      advance(delta);
+
+      camera.position.lerp(targetCam, 0.035);
+      currentLook.lerp(targetLook, 0.04);
+      camera.lookAt(currentLook);
+
+      nodeMap.forEach((node, id) => {
+        const active = scenes[sceneIndex].focus.includes(id);
+        node.group.position.y = node.basePos.y + Math.sin(elapsed * 1.8 + node.basePos.x) * (active ? 0.08 : 0.025);
+        node.group.rotation.y += delta * (active ? 0.18 : 0.04);
+      });
+
+      particles.forEach((p, i) => {
+        const t = (elapsed * 0.18 + p.offset + i * 0.07) % 1;
+        p.mesh.position.copy(p.curve.getPointAt(t));
+        p.mesh.scale.setScalar(1 + Math.sin(elapsed * 8 + i) * 0.18);
+      });
+
+      labelSprites.forEach((sprite) => {
+        sprite.quaternion.copy(camera.quaternion);
+      });
+
+      renderer.render(scene, camera);
+      if (!document.body.dataset.threeReady) {
+        document.body.dataset.threeReady = "1";
+        const fallback = document.getElementById("webglFallback");
+        if (fallback) fallback.style.display = "none";
+      }
+      requestAnimationFrame(animate);
+    }
+
+    playBtn.addEventListener("click", () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "暂停" : "播放";
+    });
+    prevBtn.addEventListener("click", () => setScene(sceneIndex - 1, true));
+    nextBtn.addEventListener("click", () => setScene(sceneIndex + 1, true));
+    restartBtn.addEventListener("click", () => {
+      playing = true;
+      playBtn.textContent = "暂停";
+      setScene(0, true);
+    });
+    timeline.addEventListener("input", () => {
+      localProgress = Number(timeline.value);
+      progressLabel.textContent = `${Math.round(localProgress)}%`;
+      playing = false;
+      playBtn.textContent = "播放";
+    });
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      syncOrbitFromCamera();
+      orbit.dragging = true;
+      orbit.pointerId = event.pointerId;
+      orbit.lastX = event.clientX;
+      orbit.lastY = event.clientY;
+      orbit.startX = event.clientX;
+      orbit.startY = event.clientY;
+      orbit.moved = false;
+      document.body.classList.add("is-orbiting");
+      canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!orbit.dragging || orbit.pointerId !== event.pointerId) return;
+      const dx = event.clientX - orbit.lastX;
+      const dy = event.clientY - orbit.lastY;
+      orbit.lastX = event.clientX;
+      orbit.lastY = event.clientY;
+      if (Math.abs(event.clientX - orbit.startX) + Math.abs(event.clientY - orbit.startY) > 7) {
+        orbit.moved = true;
+      }
+      orbit.spherical.theta -= dx * 0.006;
+      orbit.spherical.phi -= dy * 0.0045;
+      applyOrbitToTarget();
+    });
+
+    function stopOrbit(event) {
+      if (orbit.pointerId !== null && event.pointerId !== orbit.pointerId) return;
+      const shouldPick = event.type === "pointerup" && !orbit.moved;
+      orbit.dragging = false;
+      orbit.pointerId = null;
+      document.body.classList.remove("is-orbiting");
+      if (shouldPick) {
+        const nodeId = pickNode(event);
+        if (nodeId) openNodeDetail(nodeId);
+      }
+    }
+
+    canvas.addEventListener("pointerup", stopOrbit);
+    canvas.addEventListener("pointercancel", stopOrbit);
+    canvas.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      syncOrbitFromCamera();
+      orbit.spherical.radius *= 1 + Math.sign(event.deltaY) * Math.min(Math.abs(event.deltaY) * 0.0014, 0.18);
+      applyOrbitToTarget();
+    }, { passive: false });
+    canvas.addEventListener("dblclick", () => {
+      selectedNodeId = null;
+      detailPanel.hidden = true;
+      resetSceneCamera();
+      updateHighlight();
+    });
+    detailClose.addEventListener("click", () => {
+      selectedNodeId = null;
+      detailPanel.hidden = true;
+      updateHighlight();
+    });
+
+    window.addEventListener("resize", resize);
+
+    resize();
+    setScene(0, true);
+    animate();
+  </script>
+</body>
+</html>
